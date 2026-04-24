@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
