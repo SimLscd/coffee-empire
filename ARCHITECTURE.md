@@ -7,7 +7,7 @@ Coffee Empire est un idle/incremental game jouable dans le navigateur. Le joueur
 ```
 ┌──────────────┐       REST + WebSocket       ┌──────────────┐
 │   Frontend   │ ◄──────────────────────────► │   Backend    │
-│   Nuxt 3     │    localhost:3000 → :3001    │   NestJS     │
+│   Nuxt 4     │    localhost:3000 → :3001    │   NestJS     │
 │   Nuxt UI    │                              │   TypeORM    │
 │   Socket.io  │                              │   Socket.io  │
 └──────────────┘                              └──────┬───────┘
@@ -205,8 +205,8 @@ Pendant un événement marché actif :
 ## 6. Frontend — Architecture
 
 ### Stack
-- **Nuxt 3** (SSR + Vue 3)
-- **Nuxt UI v3** (composants, Tailwind CSS v4)
+- **Nuxt 4** (SSR + Vue 3)
+- **Nuxt UI v4** (composants, Tailwind CSS v4)
 - **Socket.io-client** (temps réel)
 
 ### Composables (state management sans Pinia)
