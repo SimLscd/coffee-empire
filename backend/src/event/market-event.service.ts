@@ -120,6 +120,9 @@ export class MarketEventService {
   }
 
   private async callOllama(game: Game): Promise<OllamaMarketResponse> {
+    const ollamaUrl = process.env.OLLAMA_URL || 'http://localhost:11434';
+    const ollamaModel = process.env.OLLAMA_MODEL || 'llama3.2';
+
     const prompt = `Tu es un journaliste économique spécialisé dans le marché du café.
 Génère un événement marché aléatoire qui affecte le prix des grains de café.
 
@@ -137,16 +140,26 @@ Contexte du joueur :
 
 Sois créatif et varié. Réponds en français. UNIQUEMENT le JSON, rien d'autre.`;
 
-    const response = await fetch('http://localhost:11434/api/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'llama3.2',
-        prompt,
-        stream: false,
-        options: { temperature: 0.9, num_predict: 200 },
-      }),
-    });
+    // Timeout guard: don't let a slow/frozen Ollama hang the request
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+
+    let response: Response;
+    try {
+      response = await fetch(`${ollamaUrl}/api/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: ollamaModel,
+          prompt,
+          stream: false,
+          options: { temperature: 0.9, num_predict: 200 },
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
 
     if (!response.ok) throw new Error('Ollama not available');
 

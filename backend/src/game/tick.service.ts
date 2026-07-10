@@ -51,8 +51,10 @@ export class TickService implements OnModuleInit, OnModuleDestroy {
         const updated = await this.gameService.processTick(game.id);
         if (!updated) continue;
 
-        // Maybe generate a market event (Ollama)
-        await this.marketEventService.maybeGenerateMarketEvent(updated);
+        // Maybe generate a market event (Ollama) — fire-and-forget so a slow
+        // LLM call never blocks the 1s tick loop. The service guards against
+        // concurrent runs, catches its own errors, and broadcasts on success.
+        void this.marketEventService.maybeGenerateMarketEvent(updated);
 
         // Get active market event multiplier for price calculation
         const activeEvent = await this.marketEventService.getActiveMarketEvent(game.id);

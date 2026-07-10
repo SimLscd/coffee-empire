@@ -1,0 +1,49 @@
+# Infrastructure locale : PostgreSQL + Ollama.
+# Le backend NestJS et le frontend Nuxt se lancent en natif (npm run dev).
+#
+#   docker compose up -d
+#
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: coffee_empire_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: coffee
+      POSTGRES_PASSWORD: coffee
+      POSTGRES_DB: coffee_empire
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coffee -d coffee_empire"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: coffee_empire_ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+  # Télécharge le modèle une fois pour que les événements IA marchent
+  # directement. Le conteneur s'arrête après le pull (le jeu tourne sans lui
+  # grâce au fallback de 12 événements prédéfinis).
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: coffee_empire_ollama_pull
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "until ollama list >/dev/null 2>&1; do echo 'attente d ollama...'; sleep 2; done; ollama pull llama3.2"]
+    restart: "no"
+
+volumes:
+  pgdata:
+  ollama:
